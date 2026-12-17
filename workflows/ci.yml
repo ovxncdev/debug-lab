@@ -1,0 +1,23 @@
+backend:
+  runs-on: ubuntu-latest
+
+  steps:
+    - uses: actions/checkout@v4
+    
+    - name: Build backend image
+      run: docker build -t debuglab-backend:ci ./backend
+
+    - name: Verify backend imports
+      run: | 
+        docker run --rm debuglab-backend:ci python -c "import redis, psycopg; from main import app"
+
+frontend: 
+  runs-on: ubuntu-latest
+
+  steps:
+    - uses: actions/checkout@v4
+
+    - name: Build frontend image
+
+      run: docker image -t debuglab-frontend:ci  ./frontend
+      
