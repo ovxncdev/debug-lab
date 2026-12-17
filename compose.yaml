@@ -1,0 +1,71 @@
+x-backend: &backend
+  image: debuglab-backend:3.0.0
+  env_file:
+    - .env.db
+  environment:
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+  depends_on:
+    - postgres
+    - redis
+  restart: unless-stopped
+
+services:
+  backend:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8011:8000"
+
+  backend2:
+    <<: *backend
+
+  backend3:
+    <<: *backend
+
+  postgres:
+    image: postgres:16
+    env_file:
+      - .env.db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    ports:
+      - "127.0.0.1:5540:5540"
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      - redis
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:5051:80"
+    volumes:
+      - "pgadmin_data:/var/lib/pgadmin"
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    image: debuglab-frontend:1.0.0
+    ports:
+      - "127.0.0.1:8083:80"
+    depends_on:
+      - backend
+      - backend2
+      - backend3
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  redisinsight_data:

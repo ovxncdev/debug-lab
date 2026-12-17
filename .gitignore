@@ -1,0 +1,21 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# React
+node_modules/
+dist/
+
+# Backups
+*.bak
+
+# Logs
+*.log
